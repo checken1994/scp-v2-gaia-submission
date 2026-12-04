@@ -1,0 +1,25 @@
+PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED
+
+Software: VietnamLab-SCP: Self-Correcting Epistemic Pipeline
+Copyright (c) 2026 Nguyễn Văn Minh ( Nguyen Van Minh ) — Vietnam Lab
+ORCID: https://orcid.org/0009-0005-2553-2307
+
+1. Ownership & Confidentiality
+All source code, C++20 native binaries, algorithms, schemas, and architectural
+designs in this software are the exclusive proprietary intellectual property and
+confidential trade secrets of Nguyễn Văn Minh (Vietnam Lab). No open-source
+license is granted.
+
+2. Strict Prohibitions
+Without prior written authorization from the copyright holder, no person or
+entity may copy, redistribute, publish, sublicense, modify, decompile,
+disassemble, reverse-engineer, or use any part of this software or its internal
+artifacts to train, fine-tune, or distill machine learning systems.
+
+3. Limited Benchmark Proof Verification Grant
+External benchmark organizers, peer reviewers, and competition judges are
+granted a limited, non-exclusive, royalty-free permission solely to inspect and
+execute the standalone public verification script (`verify_scp_proof.py`) and
+cryptographic proof archives (`scp_proof_bundle.zip`, including `manifest.json`,
+`traces.jsonl`, and `CITATION.cff`) for the purpose of independently verifying
+submitted evaluation results.

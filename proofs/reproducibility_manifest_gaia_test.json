@@ -1,0 +1,97 @@
+{
+  "environment_contract": {
+    "SCP_ASK_SOFT_DEADLINE_SEC": "180",
+    "SCP_LLM_FREE_TIER_ONLY": "1",
+    "SCP_LLM_ONLY_PROVIDERS": "nvidia,groq,gemini_compat,cerebras,sambanova",
+    "SCP_LLM_REQUEST_TIMEOUT_SEC": "38",
+    "SCP_MAX_INQUIRY_ROUNDS": "2",
+    "SCP_PASS1_GENERATION_MAX_SEC": "45"
+  },
+  "exported_files_sha256": {
+    "REPRODUCE_WORLD_SUBMISSION.md": "771b6474ac494cc6ae1c669930ff492c914bf03e10be425fe8e6d1ac762ab8c1",
+    "gaia_test_official_submission.jsonl": "1b21a2cd7896102813f252344c559ac1d265eb2112831c48ff812a6531cf2ac6",
+    "reproduce_free_tier_exam.ps1": "22d56ca39fc55aac708ae902fbaf493efbf882a11aa827beda7f42729d4c23e1",
+    "scp_proof_bundle_gaia_test.zip": "d7cc07dd9aaba0e0bee5202a28a48473daa443f02eb54353d4c486459f7ef358"
+  },
+  "generated_at_utc": "2026-12-04T17:43:08.183172+00:00",
+  "git_sha": "2c297f8fb053845d0326559f6419e1025b3c7506",
+  "models": [
+    {
+      "canonical_family": "google",
+      "model": "gemini_compat:gemini-flash-lite-latest"
+    },
+    {
+      "canonical_family": "nvidia",
+      "model": "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+      "canonical_family": "poolside",
+      "model": "nvidia:poolside/laguna-xs-2.1"
+    },
+    {
+      "canonical_family": "qwen",
+      "model": "groq:qwen/qwen3.8-27b"
+    },
+    {
+      "canonical_family": "google",
+      "model": "gemini_compat:gemini-3.1-flash-lite"
+    },
+    {
+      "canonical_family": "nvidia",
+      "model": "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    },
+    {
+      "canonical_family": "minimax",
+      "model": "nvidia:minimaxai/minimax-m3.1-flash"
+    }
+  ],
+  "native_binaries_sha256": {
+    "scp_keyc_verifier_daemon.exe": "1ed0a85bad76fb11ccbdd83e41fc4c85ef7b76c19b10f056540a7cbb7c2a1929",
+    "scp_native.dll": "9ca9298b51d64e3fb7dfb40cec50d7aa7dd7c7e68dbd8f18311db0980b5269d3",
+    "scp_v2_adversarial_fuzzer.exe": "afe385b7258e6305cfed41090caaf1404b0301d71e51874309b202e29250a175",
+    "scp_v2_pillar5_prover.exe": "417cb3499a1fd8e320d6c0946502562ef045b8937de1597a61174b7d9815331b",
+    "scp_v2_pillar6_prover.exe": "dc760e58426a347d21986388c17534bc70026a6df398304d359ed2ae24dcc492",
+    "scp_v2_runner.exe": "1c15267ec60c90a3b06c1c4b3cdb274c77fbb65e2526ca0f231da5b329d0ffcd",
+    "scp_v2_z3_prover.exe": "f2b6b711d97fedbb2670ad775939c415b0035b4153c378b1213fd7d79e192285"
+  },
+  "native_binary_count": 7,
+  "paid_spend_usd": 0.0,
+  "pyproject_sha256": "005e68ff7949a5e3106653007abf8a94a2c19be3070b014ea01875ceba2bb402",
+  "schema": "scp-world-submission-reproducibility-v1",
+  "suites": [
+    {
+      "bundle_public_key_ed25519_hex": "4e5a2ff53f2387f026054b53e48313d4b3cda781e9619b588d68742e24b23537",
+      "dataset_path": "D:\\scp_v2_benchmarks\\gaia\\gaia_test_301_blind_inputs.jsonl",
+      "dataset_rows": 301,
+      "dataset_sha256": "5a2bc2bfbabd48d0a8afa532ba87e6b38de5a9f2c33d1521075b68618f3334e0",
+      "delivered_answers": 107,
+      "keyc_public_key_ed25519_hex": "d0da7a418453d6f2f8146abda789615cdd9d509717c8852b050eab1b130b21af",
+      "merkle_root_sha256": "40f62a08dd2040d82090424d2cbe094230d32d0c431d8908ae309ed1c8c7796f",
+      "proof_bundle_file": "scp_proof_bundle_gaia_test.zip",
+      "proof_bundle_sha256": "d7cc07dd9aaba0e0bee5202a28a48473daa443f02eb54353d4c486459f7ef358",
+      "submission_file": "gaia_test_official_submission.jsonl",
+      "suite": "gaia_test",
+      "suite_spend_usd": 0.0,
+      "verifier_report": {
+        "benchmark_suite": "gaia_test",
+        "cold_start": {
+          "cold_start_verified": false,
+          "reason": "no_cold_start_attestation_present"
+        },
+        "entry_count": 301,
+        "git_sha": "2c297f8fb053845d0326559f6419e1025b3c7506",
+        "inference_topology": "CLOUD_DUAL_LINEAGE",
+        "merkle_root_sha256": "40f62a08dd2040d82090424d2cbe094230d32d0c431d8908ae309ed1c8c7796f",
+        "native_binary_sha256": "9ca9298b51d64e3fb7dfb40cec50d7aa7dd7c7e68dbd8f18311db0980b5269d3",
+        "ok": true,
+        "public_key_ed25519_hex": "4e5a2ff53f2387f026054b53e48313d4b3cda781e9619b588d68742e24b23537",
+        "pyproject_sha256": "005e68ff7949a5e3106653007abf8a94a2c19be3070b014ea01875ceba2bb402",
+        "schema": "scp-competition-proof-v1",
+        "vr2_receipt_count": 100
+      },
+      "vr2_merkle64_verified_count": 100,
+      "vr2_receipt_count": 100
+    }
+  ],
+  "uv_lock_sha256": "4750c7f8c86209bae8fc5b08219a204f5d0e8292bd0f2143a1c9d9db75d67241"
+}

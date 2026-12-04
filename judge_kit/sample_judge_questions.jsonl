@@ -1,0 +1,3 @@
+{"task_id": "judge_sample_001", "question": "Convert 72 kilometers per hour into meters per second. Output only the exact number."}
+{"task_id": "judge_sample_002", "question": "What is the parallel equivalent resistance in ohms of a 30 ohm resistor and a 60 ohm resistor? Output only the number."}
+{"task_id": "judge_sample_003", "question": "According to Wikipedia, in what year was the International System of Units (SI) officially published by the 11th General Conference on Weights and Measures (CGPM)? Output only the 4-digit year."}

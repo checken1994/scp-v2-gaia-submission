@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you evaluate or cite this software, please use the metadata below."
+title: "VietnamLab-SCP: Self-Correcting Epistemic Pipeline"
+type: software
+version: "2.0.0"
+date-released: "2026-11-14"
+authors:
+  - family-names: "Nguyễn"
+    given-names: "Văn Minh"
+    alias: "Nguyen Van Minh"
+    affiliation: "Vietnam Lab"
+    orcid: "https://orcid.org/0009-0005-2553-2307"

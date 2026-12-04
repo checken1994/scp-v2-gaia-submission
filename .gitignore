@@ -1,0 +1,13 @@
+# Never commit secrets, runtime state, or unpacked portable environments
+.env
+.env.*
+*.key
+*.pem
+*.secret
+__pycache__/
+*.pyc
+.venv/
+.runtime_tools/
+judge_eval_output/
+scp_v2_portable/
+*.zip.part
