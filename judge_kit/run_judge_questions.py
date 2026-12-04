@@ -57,17 +57,24 @@ _WORM_MERKLE_64_RE = re.compile(r"^worm:seq=(\d+):merkle=([0-9a-f]{64})$", re.IG
 _VR2_DOMAIN_PREFIX = b"scp.verifier_receipt.v2\x00"
 
 
-def _extract_final_answer(raw_text: str, fallback_extracted: str = "") -> str:
+def _extract_final_answer(raw_text: str, fallback_extracted: str = "", question_text: str = "") -> str:
     txt = str(raw_text or "").strip()
     matches = _FINAL_ANS_RE.findall(txt)
     cand = matches[-1].strip() if matches else str(fallback_extracted or "").strip()
     if not cand:
         return ""
     cand = cand.splitlines()[0].strip()
+    bold_spans = re.findall(r"\*\*([^*]+)\*\*", cand)
+    if len(bold_spans) == 1 and " is **" in cand:
+        cand = bold_spans[0].strip()
     cand = re.sub(r"^\*+|\*+$", "", cand).strip()
     cand = cand.strip("\"'`").rstrip(".")
     if cand.upper().startswith("[ABSTAIN") or "cannot verify" in cand.lower():
         return ""
+    if re.search(r"output\s+only\s+the\s+(?:exact\s+)?number", question_text, re.IGNORECASE):
+        m_num = re.match(r"^([+-]?\d+(?:\.\d+)?)\s+[A-Za-zΩ%/]+$", cand)
+        if m_num:
+            cand = m_num.group(1)
     return cand
 
 
@@ -425,7 +432,7 @@ def main(argv: list[str] | None = None) -> int:
         if vr2_audit.get("present") and vr2_audit.get("merkle64_ok") and vr2_audit.get("ed25519_sig_verified") is not False:
             vr2_verified_count += 1
 
-        model_ans = _extract_final_answer(ans_txt, str(epi.get("extracted_answer") or "")) if deliver_ok else ""
+        model_ans = _extract_final_answer(ans_txt, str(epi.get("extracted_answer") or ""), q_txt) if deliver_ok else ""
         if deliver_ok:
             delivered_count += 1
         branch_counts[branch] += 1
