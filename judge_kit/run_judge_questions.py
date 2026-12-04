@@ -343,6 +343,7 @@ def main(argv: list[str] | None = None) -> int:
     if api_key:
         req_headers["Authorization"] = f"Bearer {api_key}"
         req_headers["X-API-Key"] = api_key
+        req_headers["X-Admin-Key"] = api_key
 
     _, keyc_info = _http_json(f"{base_url}/v105/security/keyc/health", headers=req_headers, timeout_sec=10.0)
     keyc_pub_hex = str(keyc_info.get("public_key_hex") or "").strip()

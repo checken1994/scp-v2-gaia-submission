@@ -73,6 +73,8 @@ try {
         }
 
         $env:SCP_API_KEY = $ApiKey
+        $env:SCP_OPENAI_COMPAT_API_KEY = $ApiKey
+        $env:SCP_ADMIN_KEY = $ApiKey
         $env:SCP_V2_DISABLE_PARENT_DOTENV = "1"
         if ($FreeTierOnly) {
             $env:SCP_LLM_FREE_TIER_ONLY = "1"

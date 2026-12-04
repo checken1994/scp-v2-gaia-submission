@@ -51,6 +51,8 @@ if ! is_healthy; then
         SCP_API_KEY="scp_judge_$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
         export SCP_API_KEY
     fi
+    export SCP_OPENAI_COMPAT_API_KEY="${SCP_OPENAI_COMPAT_API_KEY:-${SCP_API_KEY}}"
+    export SCP_ADMIN_KEY="${SCP_ADMIN_KEY:-${SCP_API_KEY}}"
     export SCP_V2_DISABLE_PARENT_DOTENV=1
     if [[ -n "${OPENROUTER_API_KEY:-}" && -z "${SCP_LLM_FREE_TIER_ONLY:-}" ]]; then
         export SCP_LLM_FREE_TIER_ONLY=0
