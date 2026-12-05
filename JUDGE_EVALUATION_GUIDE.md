@@ -31,7 +31,13 @@ Only Python 3.10+ and `cryptography` (`pip install cryptography`) are required. 
 
 ## 2. Running Additional Unseen Questions (`judge_kit/`)
 
-Judges can evaluate **any custom unseen questions** without installing complex toolchains. If no SCP-V2 gateway is running on `http://127.0.0.1:8080`, the wrapper script automatically downloads the Zero-Secret Portable Bundle from GitHub Release `v11.5.3`, bootstraps Python 3.12 + C++20 native core + SQLite FTS5/CSR warehouse, starts `:8080` with an ephemeral in-memory bearer token, evaluates your questions, and shuts down cleanly.
+Judges can evaluate **any custom unseen questions** (including `360+` multi-hop web, document, multimodal image/audio, or pinned Git `base_commit` items) without installing complex toolchains. If no SCP-V2 gateway is running on `http://127.0.0.1:8080`, the wrapper script automatically downloads the Zero-Secret Portable Bundle from GitHub Release `v12.4.0`, bootstraps Python 3.12 + C++20 native core + SQLite FTS5/CSR warehouse, starts `:8080` with an ephemeral in-memory bearer token, evaluates your questions in parallel (`--concurrency 4` default) with crash-safe checkpoint resume (`judge_checkpoint.jsonl`), and shuts down cleanly.
+
+**Key Capabilities Included in `v12.4.0` Runtime & `judge_kit` v2:**
+- **7-Tier Human-Like Web Cascade (No Docker Required):** MediaWiki Revision History API (`rvdir=newer`), Multi-SERP search fallback, online `.pdf`/`.xlsx`/`.csv` binary stream parsing, Docker CDP `:9222` or automatic local Playwright Chromium fallback, Wayback Machine (`archive.org`) fallback, `Ctrl+F` full-page relevance windowing, 2nd-hop `safe_links` navigation, and mandatory post-scrape `PAL_COMPUTE` arithmetic/aggregation.
+- **Deterministic Multimodal & Office Observation:** Local OCR (`Windows.Media.Ocr` / `tesseract`) + `Pillow` automatic oversized-image normalization, acoustic Whisper ASR (`whisper-large-v3-turbo` via `GROQ_API_KEY` -> `tool_execution_observation`), and full `.pdf`/`.xlsx`/`.docx` (headers/footers/footnotes/comments)/`.pptx`/`.zip` ingestion.
+- **Pinned Git `base_commit` Repo Mounter (SWE-bench Ready):** When an item includes `"repo"` and `"base_commit"`, mounts a read-only blobless checkout at the exact commit, expands 1-hop `EXTRACTED` AST call/import/inheritance neighbors, and validates candidate diffs via `git apply --check` + `ast.parse`.
+- **Parallel Workers & Crash-Safe Resume:** `--concurrency 4` (`-Concurrency 4`) evaluates 4 items concurrently while preserving exact `seq = 0..N-1` ordering and `fsync`-flushing every completed item to `judge_checkpoint.jsonl` (`--fresh` / `-Fresh` to reset).
 
 ### 2.1 Choose an LLM Provider Configuration
 
@@ -142,4 +148,4 @@ Inside `judge_eval_output/`:
 2. **Chấm thêm bất kỳ bộ câu hỏi mới nào (`judge_kit/`):**
    - Đặt biến môi trường `OPENROUTER_API_KEY` (chế độ 2 họ mô hình trả phí `google/gemini-3.8-flash` + `qwen/qwen3.8-omni-flash`) hoặc các khóa miễn phí (`GROQ_API_KEY`, `NVIDIA_API_KEY` kèm `-FreeTierOnly` / `SCP_LLM_FREE_TIER_ONLY=1`).
    - Chạy đúng 1 lệnh `.\judge_kit\RUN_JUDGE_EVAL.ps1 -Questions <file.jsonl> -AttachmentsDir <thu_muc_dinh_kem> -GroundTruth <dap_an_rieng.jsonl>`.
-   - Công cụ tự động tải/giải nén bản SCP-V2 Portable không chứa secret từ GitHub Release `v11.5.3` (nếu cổng `:8080` chưa bật), khởi chạy lõi C++20 + `Key-C`, giải đề, kiểm chứng chữ ký `vr2.` và chấm điểm đối chiếu cục bộ mà tuyệt đối không gửi đáp án vào mô hình.
+   - Công cụ tự động tải/giải nén bản SCP-V2 Portable không chứa secret từ GitHub Release `v12.4.0` (nếu cổng `:8080` chưa bật), khởi chạy lõi C++20 + `Key-C`, giải đề song song (`-Concurrency 4` kèm lưu vết tự hồi phục `judge_checkpoint.jsonl`), cào web 7 tầng không cần Docker + tự tính `PAL_COMPUTE`, đọc OCR ảnh / Whisper âm thanh / gắn cây Git `base_commit`, kiểm chứng chữ ký `vr2.` và chấm điểm đối chiếu cục bộ mà tuyệt đối không gửi đáp án vào mô hình.

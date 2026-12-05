@@ -16,7 +16,7 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${KIT_DIR}/.." && pwd)"
 PORTABLE_ROOT="${REPO_DIR}/scp_v2_portable"
 BASE_URL="${SCP_BASE_URL:-http://127.0.0.1:8080}"
-RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v11.5.3/scp_v2_portable_linux_x86_64.zip"
+RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v12.4.0/scp_v2_portable_linux_x86_64.zip"
 
 STARTED_PID=""
 cleanup() {
@@ -54,7 +54,9 @@ if ! is_healthy; then
     export SCP_OPENAI_COMPAT_API_KEY="${SCP_OPENAI_COMPAT_API_KEY:-${SCP_API_KEY}}"
     export SCP_ADMIN_KEY="${SCP_ADMIN_KEY:-${SCP_API_KEY}}"
     export SCP_V2_DISABLE_PARENT_DOTENV=1
-    if [[ -n "${OPENROUTER_API_KEY:-}" && -z "${SCP_LLM_FREE_TIER_ONLY:-}" ]]; then
+    if [[ "${SCP_LLM_FREE_TIER_ONLY:-}" == "1" ]]; then
+        unset SCP_MAX_BUDGET_USD || true
+    elif [[ -n "${OPENROUTER_API_KEY:-}" && -z "${SCP_LLM_FREE_TIER_ONLY:-}" ]]; then
         export SCP_LLM_FREE_TIER_ONLY=0
         export SCP_LLM_ONLY_PROVIDERS="${SCP_LLM_ONLY_PROVIDERS:-openrouter}"
         export OPENROUTER_MODELS="${OPENROUTER_MODELS:-google/gemini-3.8-flash,qwen/qwen3.8-omni-flash}"

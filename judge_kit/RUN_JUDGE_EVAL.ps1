@@ -4,7 +4,7 @@
 .DESCRIPTION
     Evaluates any unseen `.jsonl` question file (or single `-Question` prompt) against SCP V2:
       1. If an SCP V2 gateway is already live at `-BaseUrl` (default `http://127.0.0.1:8080`), evaluates directly.
-      2. Otherwise, automatically unpacks (or downloads from GitHub Release `v11.5.3`) the Zero-Secret
+      2. Otherwise, automatically unpacks (or downloads from GitHub Release `v12.4.0`) the Zero-Secret
          `scp_v2_portable_win11_x86_64.zip` bundle, bootstraps Python 3.12 + C++20 `scp_native.dll` +
          `Key-C` Ed25519 daemon + SQLite FTS5/CSR warehouse, starts `:8080` with an ephemeral in-memory
          bearer key, runs `run_judge_questions.py`, and shuts down cleanly on exit.
@@ -19,6 +19,8 @@ param(
     [string]$ApiKey = "",
     [string]$PortableZip = "",
     [string]$OutDir = "judge_eval_output",
+    [int]$Concurrency = 4,
+    [switch]$Fresh,
     [switch]$FreeTierOnly
 )
 
@@ -28,7 +30,7 @@ $ErrorActionPreference = "Stop"
 $KitDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoDir = Split-Path -Parent $KitDir
 $RunnerPy = Join-Path $KitDir "run_judge_questions.py"
-$ReleaseTagUrl = "https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v11.5.3/scp_v2_portable_win11_x86_64.zip"
+$ReleaseTagUrl = "https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v12.4.0/scp_v2_portable_win11_x86_64.zip"
 
 function Test-ScpGatewayHealthy([string]$Url) {
     try {
@@ -51,7 +53,7 @@ try {
                 Write-Host "[JUDGE-KIT] Downloading $ReleaseTagUrl ..." -ForegroundColor Cyan
                 & curl.exe -fsSL --retry 3 -o $ZipPath $ReleaseTagUrl
                 if ($LASTEXITCODE -ne 0) {
-                    throw "Failed to download scp_v2_portable_win11_x86_64.zip from GitHub Release v11.5.3."
+                    throw "Failed to download scp_v2_portable_win11_x86_64.zip from GitHub Release v12.4.0."
                 }
             }
             Write-Host "[JUDGE-KIT] Extracting $ZipPath ..." -ForegroundColor Cyan
@@ -113,7 +115,8 @@ try {
         $PyExe = $PortablePy
     }
 
-    $PyArgs = @("-B", $RunnerPy, "--base-url", $BaseUrl, "--out-dir", $OutDir)
+    $PyArgs = @("-B", $RunnerPy, "--base-url", $BaseUrl, "--out-dir", $OutDir, "--concurrency", "$Concurrency")
+    if ($Fresh) { $PyArgs += @("--fresh") }
     if (Test-Path -LiteralPath $PortableRoot) { $PyArgs += @("--scp-root", $PortableRoot) }
     if ($ApiKey) { $PyArgs += @("--api-key", $ApiKey) }
     if ($Question) { $PyArgs += @("--question", $Question) }
