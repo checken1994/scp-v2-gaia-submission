@@ -1,9 +1,25 @@
 cff-version: 1.2.0
-message: "If you evaluate or cite this software, please use the metadata below."
-title: "VietnamLab-SCP: Self-Correcting Epistemic Pipeline"
+message: "If you evaluate, audit, or cite SCP-V2 or its cryptographic benchmark proofs, please use the metadata below."
+title: "SCP-V2 Epistemic Kernel: Hardware-Isolated Ed25519/WORM Formal Verification & Official GAIA Benchmark Proofs"
 type: software
-version: "2.0.0"
-date-released: "2026-11-14"
+version: "12.4.0"
+commit: "580ab5377bfdbdc57b8be3d5fbe06e2c1f5800b8"
+date-released: "2026-12-05"
+url: "https://github.com/checken1994/scp-v2-gaia-submission"
+repository-code: "https://github.com/checken1994/scp-v2-gaia-submission"
+abstract: >-
+  Official GAIA Benchmark blind evaluation submissions (Test 301 & Validation 165),
+  self-verifying Ed25519 Key-C + 256-bit SHA-256 WORM Merkle proof bundles, and
+  1-command parallel Judge Custom Question Kit for the Vietnam-Lab SCP-V2 Epistemic Kernel
+  (C++20 Z3/Q128/Pint/EAVQU/WireGate deterministic verification + Dual-Lineage orthogonal grounding).
+keywords:
+  - gaia-benchmark
+  - formal-verification
+  - epistemic-ai
+  - ed25519
+  - merkle-tree
+  - z3-solver
+  - agent-security
 authors:
   - family-names: "Nguyễn"
     given-names: "Văn Minh"
