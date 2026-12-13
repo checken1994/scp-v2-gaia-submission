@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 1-Command Judge Custom Question Evaluator for SCP V2 (Linux x86_64)
+# 1-Command Judge Custom Question Evaluator for SCP-V2 Sealed Binary v13.0.0 (Linux x86_64)
 #
 # Usage examples:
 #   export OPENROUTER_API_KEY="sk-or-v1-..."
@@ -16,13 +16,18 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${KIT_DIR}/.." && pwd)"
 PORTABLE_ROOT="${REPO_DIR}/scp_v2_portable"
 BASE_URL="${SCP_BASE_URL:-http://127.0.0.1:8080}"
-RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v12.4.0/scp_v2_portable_linux_x86_64.zip"
+RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v13.0.0/scp_v2_portable_linux_x86_64.zip"
 
 STARTED_PID=""
 cleanup() {
-    if [[ -n "${STARTED_PID}" ]] && kill -0 "${STARTED_PID}" 2>/dev/null; then
-        echo "[JUDGE-KIT] Stopping temporary SCP V2 server (PID=${STARTED_PID})..."
-        kill "${STARTED_PID}" 2>/dev/null || true
+    if [[ -n "${STARTED_PID}" ]]; then
+        echo "[JUDGE-KIT] Stopping temporary SCP-V2 Sealed Binary server (PID=${STARTED_PID})..."
+        if [[ -f "${PORTABLE_ROOT}/STOP_SCP_V2.sh" ]]; then
+            bash "${PORTABLE_ROOT}/STOP_SCP_V2.sh" >/dev/null 2>&1 || true
+        fi
+        if kill -0 "${STARTED_PID}" 2>/dev/null; then
+            kill "${STARTED_PID}" 2>/dev/null || true
+        fi
     fi
 }
 trap cleanup EXIT
@@ -32,7 +37,7 @@ is_healthy() {
 }
 
 if ! is_healthy; then
-    echo "[JUDGE-KIT] No live SCP V2 detected at ${BASE_URL} — preparing portable Linux runtime..."
+    echo "[JUDGE-KIT] No live SCP-V2 detected at ${BASE_URL} — preparing Sealed Binary Linux runtime v13.0.0..."
     if [[ ! -f "${PORTABLE_ROOT}/START_SCP_V2.sh" ]]; then
         ZIP_PATH="${REPO_DIR}/scp_v2_portable_linux_x86_64.zip"
         if [[ ! -f "${ZIP_PATH}" ]]; then
@@ -41,10 +46,10 @@ if ! is_healthy; then
         fi
         echo "[JUDGE-KIT] Extracting ${ZIP_PATH} ..."
         python3 -m zipfile -e "${ZIP_PATH}" "${REPO_DIR}"
-        chmod +x "${PORTABLE_ROOT}"/*.sh
+        chmod +x "${PORTABLE_ROOT}"/*.sh "${PORTABLE_ROOT}/bin/"* 2>/dev/null || true
     fi
 
-    echo "[JUDGE-KIT] Bootstrapping Python 3.12 + C++20 libscp_native.so + Knowledge Warehouse..."
+    echo "[JUDGE-KIT] Verifying Sealed Binary Runtime (Nuitka C-Backend + C++20 libscp_native.so + Z3)..."
     bash "${PORTABLE_ROOT}/run_scp.sh" --check
 
     if [[ -z "${SCP_API_KEY:-}" ]]; then
@@ -62,7 +67,7 @@ if ! is_healthy; then
         export OPENROUTER_MODELS="${OPENROUTER_MODELS:-google/gemini-3.8-flash,qwen/qwen3.8-omni-flash}"
     fi
 
-    echo "[JUDGE-KIT] Starting SCP V2 gateway on ${BASE_URL} (--profile core)..."
+    echo "[JUDGE-KIT] Starting SCP-V2 Sealed Binary gateway on ${BASE_URL} (--profile core)..."
     bash "${PORTABLE_ROOT}/START_SCP_V2.sh" --profile core >/tmp/scp_v2_judge_server.log 2>&1 &
     STARTED_PID="$!"
 
@@ -75,13 +80,13 @@ if ! is_healthy; then
         fi
     done
     if [[ "${READY}" -ne 1 ]]; then
-        echo "[JUDGE-KIT] ERROR: SCP V2 failed to start within 120s. Tail of /tmp/scp_v2_judge_server.log:" >&2
+        echo "[JUDGE-KIT] ERROR: SCP-V2 failed to start within 120s. Tail of /tmp/scp_v2_judge_server.log:" >&2
         tail -n 40 /tmp/scp_v2_judge_server.log >&2 || true
         exit 2
     fi
 fi
 
-PY_BIN="python3"
+PY_BIN="${PYTHON_EXE:-python3}"
 if [[ -x "${PORTABLE_ROOT}/.venv/bin/python" ]]; then
     PY_BIN="${PORTABLE_ROOT}/.venv/bin/python"
 fi

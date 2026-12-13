@@ -9,7 +9,8 @@
   },
   "exported_files_sha256": {
     "REPRODUCE_WORLD_SUBMISSION.md": "771b6474ac494cc6ae1c669930ff492c914bf03e10be425fe8e6d1ac762ab8c1",
-    "gaia_test_official_submission.jsonl": "1b21a2cd7896102813f252344c559ac1d265eb2112831c48ff812a6531cf2ac6",
+    "gaia_test_official_submission.jsonl": "f142b71b93a7e8419f80a1d967a4e5305fbfe366babb18935790c2754b3fa39e",
+    "gaia_test_official_submission.jsonl_v11_5_3_windows_crlf_asset": "1b21a2cd7896102813f252344c559ac1d265eb2112831c48ff812a6531cf2ac6",
     "reproduce_free_tier_exam.ps1": "22d56ca39fc55aac708ae902fbaf493efbf882a11aa827beda7f42729d4c23e1",
     "scp_proof_bundle_gaia_test.zip": "d7cc07dd9aaba0e0bee5202a28a48473daa443f02eb54353d4c486459f7ef358"
   },
@@ -70,6 +71,7 @@
       "proof_bundle_file": "scp_proof_bundle_gaia_test.zip",
       "proof_bundle_sha256": "d7cc07dd9aaba0e0bee5202a28a48473daa443f02eb54353d4c486459f7ef358",
       "submission_file": "gaia_test_official_submission.jsonl",
+      "submission_sha256_lf": "f142b71b93a7e8419f80a1d967a4e5305fbfe366babb18935790c2754b3fa39e",
       "suite": "gaia_test",
       "suite_spend_usd": 0.0,
       "verifier_report": {
@@ -87,7 +89,10 @@
         "public_key_ed25519_hex": "4e5a2ff53f2387f026054b53e48313d4b3cda781e9619b588d68742e24b23537",
         "pyproject_sha256": "005e68ff7949a5e3106653007abf8a94a2c19be3070b014ea01875ceba2bb402",
         "schema": "scp-competition-proof-v1",
-        "vr2_receipt_count": 100
+        "submission_binding_verified": true,
+        "unique_vr2_worm_seqs_verified": true,
+        "vr2_receipt_count": 100,
+        "worm_snapshot_monotonic_verified": true
       },
       "vr2_merkle64_verified_count": 100,
       "vr2_receipt_count": 100

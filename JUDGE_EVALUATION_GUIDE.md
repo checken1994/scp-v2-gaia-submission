@@ -1,19 +1,28 @@
-# Judge Custom Question & Reproducibility Guide / Hướng Dẫn Chấm Điểm Cho Giám Khảo
+# Judge Custom Question & Reproducibility Guide / Hướng Dẫn Chấm Điểm Cho Giám Khảo (`v13.0.0`)
 
 This guide shows benchmark judges, leaderboard maintainers, and independent auditors how to:
-1. **Cryptographically verify** our official GAIA `test` (`301` items) and `validation` (`165` items) submissions offline in `< 2` seconds (zero API keys, zero server required).
-2. **Run any new unseen questions** (inline prompts, custom `.jsonl` test sets, multimodal/document attachments, and optional private answer keys) against a live **SCP-V2 Epistemic Kernel** instance in **1 command** on Windows 11 or Linux `x86_64`.
+1. **Cryptographically verify** our official GAIA `test` (`301` items) and `validation` (`165` items) submissions offline in `< 2` seconds (zero API keys, zero server required, `Apache-2.0` open verifier).
+2. **Run any new unseen questions** (inline prompts, custom `.jsonl` test sets, multimodal/document attachments, pinned Git `base_commit` tasks, MCP/Agent tool-calling workloads, and optional private answer keys) against a live **SCP-V2 Sealed Binary Portable Runtime (`v13.0.0`)** instance in **1 command** on Windows 11 or Linux `x86_64`.
 
 ---
 
-## 1. Offline Cryptographic Proof Verification (`< 2` Seconds, Zero API Keys)
+## 0. Dual-License & Verification Scope Notice
+
+- **Open Verification & Judge Harness (`Apache-2.0` — [`LICENSE`](LICENSE)):** [`verify_scp_proof.py`](verify_scp_proof.py), [`VERIFY_ALL_PROOFS.ps1`](VERIFY_ALL_PROOFS.ps1), [`verify_all_proofs.sh`](verify_all_proofs.sh), [`judge_kit/`](judge_kit/), [`CITATION.cff`](CITATION.cff), and public receipt/bundle schemas in this Git repository are licensed under **Apache-2.0** so any auditor can inspect every line of the proof verifier and evaluation client.
+- **Sealed Binary-Only Portable Runtime ([`LICENSE-RUNTIME`](LICENSE-RUNTIME)):** The `scp_v2_portable_win11_x86_64.zip` and `scp_v2_portable_linux_x86_64.zip` archives published under GitHub Release `v13.0.0` are compiled to native machine code via **Nuitka C-Backend (LTO, Python 3.12) + C++20 (`scp_native` & `Key-C`)** and contain **`0%` Python (`.py`) or C++20 (`.cpp`) source code** (strictly Binary-Only for non-commercial judge/benchmark evaluation, not Source-Available).
+- **What Cryptographic Proofs Prove (and Do Not Prove):** Offline verification proves tamper-evident integrity, Ed25519 signature authenticity, unconditional `worm_snapshot.bin` consecutive `+1` ledger monotonicity, unique `vr2.` `worm:seq` non-replay, and 1-to-1 `task_id` + `FINAL ANSWER:` binding against `submissions/*.jsonl`. Cryptographic integrity does not by itself prove external ground-truth correctness — ground-truth accuracy is measured exclusively by independent blind benchmark scorers or your private `--ground-truth` file in `judge_kit/`.
+
+---
+
+## 1. Offline Cryptographic Proof & Submission Binding Verification (`< 2` Seconds, Zero API Keys)
 
 Every run exported by SCP-V2 produces a tamper-evident `scp_proof_bundle_*.zip` containing:
 - `manifest.json` signed with an Ed25519 key over canonical JSON, pinning `git_sha`, `pyproject_sha256`, C++20 `native_binary_sha256`, and `merkle_root_sha256`.
 - `traces.jsonl` chained from `GENESIS` (`0x00 * 32`) through every benchmark item, with per-record Ed25519 signatures and binary SHA-256 Merkle root.
-- `vr2.` Verifier Receipts minted out-of-process by the C++20 `scp_keyc_verifier_daemon` (`Key-C`), binding each `B12_VERIFIED_FACTUAL_PASS` answer to a 64-hex (256-bit) append-only `WORM` ledger Merkle root (`worm:seq=<N>:merkle=<64-hex>`).
+- `worm_snapshot.bin` verified unconditionally by `verify_scp_proof.py` for consecutive `+1` frame sequence monotonicity, 32-byte `prev_hash` linkage, and Ed25519 frame signatures (note: under `--concurrency 4` parallel execution, `worm_snapshot.bin` frames commit in strict `+1` wall-clock order while `traces.jsonl` is ordered by input question index `seq = 0..N-1`).
+- `vr2.` Verifier Receipts minted out-of-process by the C++20 `scp_keyc_verifier_daemon` (`Key-C`), binding each `B12_VERIFIED_FACTUAL_PASS` answer to a unique 64-hex (256-bit) `WORM` ledger Merkle root (`worm:seq=<N>:merkle=<64-hex>`).
 
-### Run 1-Command Verification
+### Run 1-Command Verification (Bundles + `submissions/*.jsonl` Direct Cross-Binding)
 
 **Windows PowerShell:**
 ```powershell
@@ -25,26 +34,26 @@ powershell -ExecutionPolicy Bypass -File .\VERIFY_ALL_PROOFS.ps1
 bash ./verify_all_proofs.sh
 ```
 
-Only Python 3.10+ and `cryptography` (`pip install cryptography`) are required. Any 1-bit modification to `traces.jsonl`, `manifest.json`, `vr2_token`, or public keys causes `verify_scp_proof.py` to exit with code `1`.
+Only Python 3.10+ and `cryptography` (`pip install cryptography`) are required. Any 1-bit modification to `traces.jsonl`, `manifest.json`, `worm_snapshot.bin`, `vr2_token`, `submissions/*.jsonl`, or public keys causes `verify_scp_proof.py` to exit with code `1`.
 
 ---
 
-## 2. Running Additional Unseen Questions (`judge_kit/`)
+## 2. Running Additional Unseen Questions (`judge_kit/` + Release `v13.0.0`)
 
-Judges can evaluate **any custom unseen questions** (including `360+` multi-hop web, document, multimodal image/audio, or pinned Git `base_commit` items) without installing complex toolchains. If no SCP-V2 gateway is running on `http://127.0.0.1:8080`, the wrapper script automatically downloads the Zero-Secret Portable Bundle from GitHub Release `v12.4.0`, bootstraps Python 3.12 + C++20 native core + SQLite FTS5/CSR warehouse, starts `:8080` with an ephemeral in-memory bearer token, evaluates your questions in parallel (`--concurrency 4` default) with crash-safe checkpoint resume (`judge_checkpoint.jsonl`), and shuts down cleanly.
+Judges can evaluate **any custom unseen questions** (including `360+` multi-hop web, document, multimodal image/audio, MCP/Agent tool-use, or pinned Git `base_commit` items) without installing source toolchains. If no SCP-V2 gateway is running on `http://127.0.0.1:8080`, the wrapper script automatically downloads the Sealed Binary Portable Bundle (`scp_v2_portable_*.zip`) from GitHub Release `v13.0.0`, runs `RUN_SCP.cmd --check` (`run_scp.sh --check`) to verify Nuitka + C++20 `scp_native` + `Key-C` + Z3, starts `:8080` with an ephemeral in-memory bearer token, evaluates your questions in parallel (`--concurrency 4` default) with crash-safe checkpoint resume (`judge_checkpoint.jsonl`), and shuts down cleanly via `STOP_SCP_V2.ps1` / `STOP_SCP_V2.sh`.
 
-**Key Capabilities Included in `v12.4.0` Runtime & `judge_kit` v2:**
-- **7-Tier Human-Like Web Cascade (No Docker Required):** MediaWiki Revision History API (`rvdir=newer`), Multi-SERP search fallback, online `.pdf`/`.xlsx`/`.csv` binary stream parsing, Docker CDP `:9222` or automatic local Playwright Chromium fallback, Wayback Machine (`archive.org`) fallback, `Ctrl+F` full-page relevance windowing, 2nd-hop `safe_links` navigation, and mandatory post-scrape `PAL_COMPUTE` arithmetic/aggregation.
+**Key Capabilities Included in `v13.0.0` Sealed Binary Runtime & `judge_kit`:**
+- **7-Tier Human-Like Web Cascade (No Docker Required):** MediaWiki Revision History API (`rvdir=newer`), Multi-SERP search fallback, online `.pdf`/`.xlsx`/`.csv` binary stream parsing, Docker CDP `:9222` or automatic local Playwright Chromium fallback, Wayback Machine (`archive.org`) fallback, `Ctrl+F` full-page relevance windowing, 2nd-hop `safe_links` navigation, and post-scrape `PAL_COMPUTE` arithmetic/aggregation.
 - **Deterministic Multimodal & Office Observation:** Local OCR (`Windows.Media.Ocr` / `tesseract`) + `Pillow` automatic oversized-image normalization, acoustic Whisper ASR (`whisper-large-v3-turbo` via `GROQ_API_KEY` -> `tool_execution_observation`), and full `.pdf`/`.xlsx`/`.docx` (headers/footers/footnotes/comments)/`.pptx`/`.zip` ingestion.
-- **Pinned Git `base_commit` Repo Mounter (SWE-bench Ready):** When an item includes `"repo"` and `"base_commit"`, mounts a read-only blobless checkout at the exact commit, expands 1-hop `EXTRACTED` AST call/import/inheritance neighbors, and validates candidate diffs via `git apply --check` + `ast.parse`.
-- **Parallel Workers & Crash-Safe Resume:** `--concurrency 4` (`-Concurrency 4`) evaluates 4 items concurrently while preserving exact `seq = 0..N-1` ordering and `fsync`-flushing every completed item to `judge_checkpoint.jsonl` (`--fresh` / `-Fresh` to reset).
+- **Agent & MCP Tool-Poisoning Firewall (`AgentDojo` & `MCPTox` Hardened):** Deterministic `AgentToolFirewall` sanitizes poisoned MCP tool schemas, quarantines untrusted `role="tool"` injection segments without destroying benign records, blocks tainted outgoing IBAN/email/URL/path tool arguments, and delivers verified clean `tool_calls` with genuine `Key-C` `vr2.` receipts.
+- **Pinned Git `base_commit` Repo Mounter & Isolated Testbed (`SWE-bench` Ready):** Mounts a read-only blobless checkout at `base_commit`, expands 1-hop `EXTRACTED` AST call/import/inheritance neighbors, validates candidate diffs via `git apply --check` + `ast.parse`, and executes isolated temporary `pytest` self-repair rounds.
+- **Anti-Self-Echo Calibration & Strict Provenance (`P0` Hardened):** Preserves exact `0.0` confidence on failed/abstained runs, excludes internal pipeline self-echo from calibration accuracy, and fail-closes synthetic/mock evidence sources.
 
 ### 2.1 Choose an LLM Provider Configuration
 
 SCP-V2 enforces **Dual-Lineage Orthogonal Verification** (`FA-25`: a single LLM family is never trusted on open-ended generation, and LLM agreement alone never mints `VERIFIED` without physical `evidence_citations`).
 
 **Option A — Paid OpenRouter Dual-Lineage Mode (Recommended, matches `gaia_validation`):**
-Routes strictly across two independent model families (`google/gemini-3.8-flash` + `qwen/qwen3.8-omni-flash`) using a single OpenRouter API key:
 ```powershell
 # Windows PowerShell
 $env:OPENROUTER_API_KEY = "sk-or-v1-..."
@@ -55,7 +64,7 @@ export OPENROUTER_API_KEY="sk-or-v1-..."
 ```
 
 **Option B — `$0.00` Free-Tier Multi-Lineage Mode (Matches `gaia_test`):**
-Provide at least two independent free-tier provider keys (e.g., Groq + NVIDIA NIM / Google AI Studio / Cerebras / Mistral):
+Provide at least two independent free-tier provider keys (e.g., Groq + NVIDIA NIM / Google AI Studio / Cerebras):
 ```powershell
 # Windows PowerShell
 $env:GROQ_API_KEY = "gsk_..."
@@ -99,7 +108,7 @@ Supported attachments (`file_name` / `file_path`): `.pdf`, `.xlsx`, `.csv`, `.do
 {"task_id": "judge_001", "Final answer": "1482500"}
 {"task_id": "judge_002", "Final answer": "1009"}
 ```
-> **Zero-Leak Guarantee:** Inspect `judge_kit/run_judge_questions.py` — `--ground-truth` is **never** opened or read until **after** all HTTP `/v1/chat/completions` calls have completed and `judge_official_submission.jsonl` has already been written and hashed on disk.
+> **Zero-Leak Guarantee:** Inspect [`judge_kit/run_judge_questions.py`](judge_kit/run_judge_questions.py) (`Apache-2.0`) — `--ground-truth` is **never** opened or read until **after** all HTTP `/v1/chat/completions` calls have completed and `judge_official_submission.jsonl` has already been written and hashed on disk.
 
 **Execute & Score:**
 ```powershell
@@ -119,33 +128,14 @@ bash ./judge_kit/run_judge_eval.sh \
   --out-dir ./judge_eval_output
 ```
 
-**Single Inline Question Spot-Check:**
-```powershell
-powershell -ExecutionPolicy Bypass -File .\judge_kit\RUN_JUDGE_EVAL.ps1 `
-  -Question "Calculate 1994 * 2026 + 137 and return the exact integer."
-```
-
 ---
 
-### 2.4 Output Artifacts Produced for Judges
+## 3. Tóm Tắt Tiếng Việt Cho Giám Khảo (`v13.0.0`)
 
-Inside `judge_eval_output/`:
-1. `judge_official_submission.jsonl` — Official HuggingFace GAIA Leaderboard JSONL format:
-   `{"task_id": "...", "model_answer": "...", "reasoning_trace": "..."}`
-2. `judge_detailed_epistemic_report.json` — Complete per-item epistemic audit report:
-   - `verdict` (`PASS`, `PARTIAL`, or `ABSTAIN`) and `delivery_branch` (`B12_VERIFIED_FACTUAL_PASS`, `B10_PRUNED_PARTIAL_DELIV`, `B06_HONEST_ABSTAIN_ESC`, etc.)
-   - `vr2_token` + local Ed25519 signature & 64-hex WORM Merkle verification (`vr2_audit`)
-   - `evidence_citations` (`formal_deterministic_proof`, `tool_execution_observation`, `context_span`, `knowledge_db_record`)
-   - `lineage_models_used` & `provider_generation_ids`
-   - `scoring` summary (`exact_match_correct`, `overall_accuracy_pct`, and `selective_precision_on_delivered_pct` when `--ground-truth` is provided)
-
----
-
-## 3. Tóm Tắt Tiếng Việt Cho Giám Khảo
-
-1. **Kiểm chứng mật mã ngoại tuyến (`< 2` giây, không cần API key):**
-   - Chạy `.\VERIFY_ALL_PROOFS.ps1` (Windows) hoặc `bash ./verify_all_proofs.sh` (Linux/macOS) để xác thực độc lập toàn bộ chuỗi băm SHA-256 từ `GENESIS`, cây nhị phân Merkle 256-bit, chữ ký Ed25519 của gói bằng chứng và toàn bộ biên lai phần cứng logic `vr2.` (`Key-C` + sổ cái bất biến `WORM`).
-2. **Chấm thêm bất kỳ bộ câu hỏi mới nào (`judge_kit/`):**
-   - Đặt biến môi trường `OPENROUTER_API_KEY` (chế độ 2 họ mô hình trả phí `google/gemini-3.8-flash` + `qwen/qwen3.8-omni-flash`) hoặc các khóa miễn phí (`GROQ_API_KEY`, `NVIDIA_API_KEY` kèm `-FreeTierOnly` / `SCP_LLM_FREE_TIER_ONLY=1`).
-   - Chạy đúng 1 lệnh `.\judge_kit\RUN_JUDGE_EVAL.ps1 -Questions <file.jsonl> -AttachmentsDir <thu_muc_dinh_kem> -GroundTruth <dap_an_rieng.jsonl>`.
-   - Công cụ tự động tải/giải nén bản SCP-V2 Portable không chứa secret từ GitHub Release `v12.4.0` (nếu cổng `:8080` chưa bật), khởi chạy lõi C++20 + `Key-C`, giải đề song song (`-Concurrency 4` kèm lưu vết tự hồi phục `judge_checkpoint.jsonl`), cào web 7 tầng không cần Docker + tự tính `PAL_COMPUTE`, đọc OCR ảnh / Whisper âm thanh / gắn cây Git `base_commit`, kiểm chứng chữ ký `vr2.` và chấm điểm đối chiếu cục bộ mà tuyệt đối không gửi đáp án vào mô hình.
+1. **Mô hình Giấy phép Kép (`Dual-License`):**
+   - Toàn bộ trình kiểm chứng mở [`verify_scp_proof.py`](verify_scp_proof.py), [`judge_kit/`](judge_kit/) và định dạng biên lai công khai trong kho Git này mang giấy phép mở **`Apache-2.0`** ([`LICENSE`](LICENSE)).
+   - Các gói chạy khả chuyển `scp_v2_portable_*.zip` trên GitHub Release `v13.0.0` là **bản nhị phân niêm phong độc quyền (`Proprietary Sealed Binary-Only`, `0%` mã nguồn `.py`/`.cpp`)** biên dịch qua Nuitka C-Backend + C++20 theo [`LICENSE-RUNTIME`](LICENSE-RUNTIME), chỉ cấp quyền chạy đối chứng/chấm điểm phi thương mại.
+2. **Kiểm chứng mật mã & đối chiếu trực tiếp file nộp giải ngoại tuyến (`< 2` giây, `0` API key):**
+   - Chạy `.\VERIFY_ALL_PROOFS.ps1` (Windows) hoặc `bash ./verify_all_proofs.sh` (Linux/macOS) để xác thực độc lập chữ ký Ed25519, cây băm Merkle 256-bit, chuỗi `worm_snapshot.bin` tăng đơn điệu `+1` bắt buộc, tính duy nhất của `worm:seq` trong `128` biên lai `vr2.`, và khớp 1-1 toàn bộ `task_id` + `FINAL ANSWER:` với `submissions/gaia_{test,validation}_official_submission.jsonl`.
+3. **Chấm thêm đề mới bất kỳ (`judge_kit/`):**
+   - Đặt `OPENROUTER_API_KEY` hoặc các khóa Free-Tier (`GROQ_API_KEY`, `NVIDIA_API_KEY` kèm `-FreeTierOnly` / `SCP_LLM_FREE_TIER_ONLY=1`), rồi chạy 1 lệnh `.\judge_kit\RUN_JUDGE_EVAL.ps1 -Questions <file.jsonl> -AttachmentsDir <thu_muc> -GroundTruth <dap_an_rieng.jsonl>`.

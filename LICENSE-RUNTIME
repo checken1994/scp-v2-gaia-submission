@@ -1,0 +1,57 @@
+PROPRIETARY SEALED BINARY-ONLY RUNTIME EVALUATION LICENSE
+(NO SOURCE CODE INCLUDED — NOT OPEN-SOURCE — NOT SOURCE-AVAILABLE)
+
+Software: VietnamLab-SCP (SCP-V2 Epistemic Kernel) — Sealed Portable Runtime Binaries
+Copyright (c) 2026 Nguyễn Văn Minh (Nguyen Van Minh) — Vietnam Lab
+ORCID: https://orcid.org/0009-0005-2553-2307
+
+IMPORTANT DUAL-LICENSE SEPARATION NOTICE:
+- Public Verification & Judge Harness (`Apache-2.0`): The standalone offline
+  cryptographic proof verifier (`verify_scp_proof.py`), verification scripts,
+  `judge_kit/` client harness, public receipt schemas, and official GAIA
+  submissions/proofs committed directly in the Git repository are licensed
+  under the Apache License, Version 2.0 (`LICENSE`).
+- Sealed Portable Runtime Binaries (`Proprietary Binary-Only` — This File):
+  The `scp_v2_portable_win11_x86_64.zip` and `scp_v2_portable_linux_x86_64.zip`
+  archives published under GitHub Releases contain 0% Python (`.py`/`.pyc`) or
+  C++20 (`.cpp`/`.hpp`) source code. They consist exclusively of compiled
+  Nuitka + C++20 machine-code binaries (`scp_v2_server`, `scp_native`,
+  `scp_keyc_verifier_daemon`) and read-only schema manifests, and are governed
+  strictly by the terms below.
+
+1. Intellectual Property & Sealed Binary Status
+All compiled binaries, C++20 native modules (`scp_native`, `WireGate`,
+`Key-C` verifier daemon), Nuitka-compiled runtime executables, formal
+verification pipelines, and internal architectural mechanisms in the Portable
+Runtime archives are the exclusive proprietary intellectual property of
+Nguyễn Văn Minh (Vietnam Lab). No open-source or source-available license is
+granted to the Portable Runtime binaries.
+
+2. Limited Non-Commercial Benchmark & Judge Evaluation Grant
+External benchmark organizers, leaderboard maintainers, academic peer
+reviewers, and competition judges are granted a limited, non-exclusive,
+non-transferable, revocable, royalty-free right solely to download and execute
+the unmodified Sealed Portable Runtime binaries on local evaluation hardware
+for non-commercial benchmark reproduction, unseen question evaluation via
+`judge_kit/`, and independent black-box behavioral auditing.
+
+3. Strict Prohibitions
+Except where expressly required by mandatory applicable law that cannot be
+waived by contract, no person or entity may, without prior written
+authorization from the copyright holder:
+  (a) redistribute, resell, mirror, sublicense, host as a commercial service,
+      or republish the Sealed Portable Runtime binaries in whole or in part;
+  (b) decompile, disassemble, reverse-engineer, unpack, binary-patch, or
+      attempt to reconstruct source code or internal symbol tables from the
+      compiled Nuitka or C++20 binaries; or
+  (c) use the Sealed Portable Runtime binaries in commercial production or to
+      generate synthetic training datasets for commercial machine learning
+      model distillation.
+
+4. Disclaimer of Warranty & Limitation of Liability
+THE SEALED PORTABLE RUNTIME BINARIES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES,
+OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE EXECUTION
+OR USE OF THE SOFTWARE.

@@ -176,6 +176,165 @@ def _sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _verify_worm_snapshot_monotonicity(worm_snapshot_bytes: bytes) -> dict[str, Any]:
+    """Verify global SCPWORM2 header, frame alignment, and strict `+1` `phys_seq` monotonicity across all written frames."""
+    if len(worm_snapshot_bytes) < _WORM_HEADER_BYTES + _WORM_FRAME_BYTES:
+        raise ValueError("Truncated worm_snapshot.bin (missing header or physical frames)")
+    magic = int.from_bytes(worm_snapshot_bytes[:8], "little")
+    if magic != _WORM_MAGIC_LE and worm_snapshot_bytes[:8] != b"SCPWORM2":
+        raise ValueError("Invalid worm_snapshot.bin magic header (expected SCPWORM2)")
+    payload_len = len(worm_snapshot_bytes) - _WORM_HEADER_BYTES
+    if payload_len % _WORM_FRAME_BYTES != 0:
+        raise ValueError(
+            f"Unaligned worm_snapshot.bin payload size ({payload_len} bytes not divisible by {_WORM_FRAME_BYTES})"
+        )
+    avail_slots = payload_len // _WORM_FRAME_BYTES
+    hdr_written = int.from_bytes(worm_snapshot_bytes[8:16], "little")
+    hdr_cap = int.from_bytes(worm_snapshot_bytes[16:24], "little")
+    if hdr_written > 0:
+        if hdr_written > avail_slots or (hdr_cap > 0 and hdr_written > hdr_cap):
+            raise ValueError(
+                f"Invalid worm_snapshot.bin header counts: hdr_written={hdr_written}, hdr_cap={hdr_cap}, slots={avail_slots}"
+            )
+        active_frames = hdr_written
+    else:
+        if hdr_cap <= 0 or hdr_cap > avail_slots:
+            raise ValueError(
+                f"Invalid worm_snapshot.bin zero-written header counts: hdr_cap={hdr_cap}, slots={avail_slots}"
+            )
+        active_frames = hdr_cap
+
+    base_seq = int.from_bytes(worm_snapshot_bytes[_WORM_HEADER_BYTES : _WORM_HEADER_BYTES + 8], "little")
+    for idx in range(active_frames):
+        off = _WORM_HEADER_BYTES + idx * _WORM_FRAME_BYTES
+        p_seq = int.from_bytes(worm_snapshot_bytes[off : off + 8], "little")
+        if p_seq != base_seq + idx:
+            raise ValueError(
+                f"Non-monotonic WORM physical frame sequence at index={idx}: expected {base_seq + idx}, got {p_seq}"
+            )
+    if avail_slots > active_frames:
+        trailing_off = _WORM_HEADER_BYTES + active_frames * _WORM_FRAME_BYTES
+        if any(worm_snapshot_bytes[trailing_off:]):
+            raise ValueError("Unexpected non-zero bytes in unwritten trailing WORM capacity slots")
+    return {
+        "verified": True,
+        "written_frames": active_frames,
+        "capacity_slots": avail_slots,
+        "first_phys_seq": base_seq,
+        "last_phys_seq": base_seq + active_frames - 1,
+    }
+
+
+def _norm_answer_cmp(val: str) -> str:
+    s = str(val or "").strip().strip("\"'`").rstrip(".").strip()
+    s = re.sub(r"\s*,\s*", ",", s)
+    return re.sub(r"\s+", " ", s).lower()
+
+
+def _extract_explicit_final_answer(trace_resp: str) -> str | None:
+    tr = str(trace_resp or "").strip()
+    pos = tr.upper().rfind("FINAL ANSWER:")
+    return None if pos == -1 else (lines[0].strip() if (lines := tr[pos + 13 :].strip().splitlines()) else "")
+
+
+def _trace_response_matches_model_answer(trace_resp: str, model_ans: str) -> bool:
+    tr = str(trace_resp or "").strip()
+    ma = str(model_ans or "").strip()
+    if not ma or not tr:
+        return False
+    if (explicit_tail := _extract_explicit_final_answer(tr)) is not None:
+        return bool(_norm_answer_cmp(explicit_tail) == _norm_answer_cmp(ma))
+    tr_n, ma_n = _norm_answer_cmp(tr), _norm_answer_cmp(ma)
+    return tr == ma or tr_n == ma_n or (len(ma_n) >= 2 and re.search(rf"(?<![a-z0-9]){re.escape(ma_n)}(?![a-z0-9])", tr_n) is not None)
+
+
+def _verify_submission_jsonl_binding(
+    submission_jsonl: Path,
+    trace_records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Verify 1-to-1 `task_id` bijection and answer consistency between `traces.jsonl` and `submission.jsonl`."""
+    sub_path = Path(submission_jsonl).resolve()
+    if not sub_path.is_file():
+        raise ValueError(f"Submission JSONL file does not exist: {sub_path}")
+    with sub_path.open("r", encoding="utf-8-sig", newline="\n") as fh:
+        raw_sub_lines = [ln.strip() for ln in fh if ln.strip()]
+    if len(raw_sub_lines) != len(trace_records):
+        raise ValueError(
+            f"Submission entry count mismatch: traces={len(trace_records)}, submission={len(raw_sub_lines)}"
+        )
+    sub_by_tid: dict[str, dict[str, Any]] = {}
+    for s_idx, s_line in enumerate(raw_sub_lines):
+        obj = json.loads(s_line)
+        if not isinstance(obj, dict):
+            raise ValueError(f"Submission line {s_idx} is not a JSON object")
+        tid = str(obj.get("task_id") or obj.get("instance_id") or "").strip()
+        if not tid:
+            raise ValueError(f"Missing task_id at submission line {s_idx}")
+        if tid in sub_by_tid:
+            raise ValueError(f"Duplicate task_id {tid!r} in submission JSONL")
+        sub_by_tid[tid] = obj
+
+    trace_by_tid: dict[str, dict[str, Any]] = {}
+    for t_idx, tr in enumerate(trace_records):
+        tid = str(tr.get("task_id") or tr.get("instance_id") or "").strip()
+        if not tid:
+            raise ValueError(f"Missing task_id at trace seq={t_idx}")
+        if tid in trace_by_tid:
+            raise ValueError(f"Duplicate task_id {tid!r} in traces.jsonl")
+        trace_by_tid[tid] = tr
+
+    missing_in_sub = sorted(set(trace_by_tid) - set(sub_by_tid))
+    extra_in_sub = sorted(set(sub_by_tid) - set(trace_by_tid))
+    if missing_in_sub or extra_in_sub:
+        raise ValueError(
+            f"Submission task_id bijection mismatch: missing={missing_in_sub[:5]}, extra={extra_in_sub[:5]}"
+        )
+
+    delivered_checked = 0
+    abstain_checked = 0
+    for tid, tr in trace_by_tid.items():
+        sr = sub_by_tid[tid]
+        verdict_up = str(tr.get("verdict") or "").strip().upper()
+        trace_resp = str(tr.get("response") or "").strip()
+        ans_val = sr.get("model_answer")
+        if ans_val is None:
+            ans_val = sr.get("model_patch") if "model_patch" in sr else sr.get("prediction", "")
+        sub_ans = str(ans_val or "").strip()
+        dc = tr.get("deterministic_checks")
+        deliver_ok = bool(dc.get("deliver_allowed")) if isinstance(dc, dict) else False
+        rt_raw = sr.get("reasoning_trace")
+        if isinstance(rt_raw, str) and rt_raw.strip().startswith("{"):
+            rt_obj = json.loads(rt_raw)
+            if isinstance(rt_obj, dict):
+                rt_fr = str(rt_obj.get("full_response") or "").strip()
+                if "full_response" in rt_obj and (verdict_up not in {"ABSTAIN", "FAIL"} or deliver_ok) and rt_fr != trace_resp:
+                    raise ValueError(f"Submission reasoning_trace.full_response mismatch for task_id={tid!r}")
+                if "vr2_token" in rt_obj and str(rt_obj.get("vr2_token") or "").strip() != str(
+                    tr.get("vr2_token") or ""
+                ).strip():
+                    raise ValueError(f"Submission reasoning_trace.vr2_token mismatch for task_id={tid!r}")
+        if verdict_up == "ABSTAIN":
+            if sub_ans:
+                raise ValueError(f"Submission task_id={tid!r} has non-empty model_answer on ABSTAIN trace")
+            abstain_checked += 1
+        elif sub_ans:
+            if (verdict_up == "FAIL" and not deliver_ok) or not _trace_response_matches_model_answer(trace_resp, sub_ans):
+                raise ValueError(
+                    f"Submission model_answer {sub_ans!r} inconsistent with signed trace response for task_id={tid!r}"
+                )
+            delivered_checked += 1
+        elif (verdict_up == "VERIFIED" and trace_resp) or (deliver_ok and _extract_explicit_final_answer(trace_resp)):
+            raise ValueError(f"Submission task_id={tid!r} wiped delivered model_answer to empty")
+
+    return {
+        "verified": True,
+        "submission_file": sub_path.name,
+        "entry_count": len(raw_sub_lines),
+        "delivered_answers_verified": delivered_checked,
+        "abstain_empty_verified": abstain_checked,
+    }
+
+
 def _extract_vr2_worm_seq(vr2_token: str, *, strict: bool = False) -> int | None:
     tok = (vr2_token or "").strip()
     if not tok:
@@ -379,12 +538,15 @@ def _read_pinned_key_dir(trust_key_dir: Path | None) -> tuple[str, str]:
 
     keyc_pub = ""
     for fname, is_priv in (
+        ("scp_v2_keyc_pub32.bin", False),
         ("keyc_ed25519.pub", False),
         ("scp_v2_keyc_ed25519.pub", False),
         ("scp_v2_keyc_ed25519.key", True),
     ):
         fp = tdir / fname
         if fp.is_file():
+            if is_priv and fp.read_bytes()[:7] == b"SCPKCDP":
+                continue
             keyc_pub = _pub_from_file(fp, is_private_seed=is_priv)
             break
     return bundle_pub, keyc_pub
@@ -396,6 +558,7 @@ def verify_proof_directory(
     expected_bundle_public_key_hex: str = "",
     expected_keyc_public_key_hex: str = "",
     trust_key_dir: Path | None = None,
+    submission_jsonl: Path | None = None,
 ) -> dict[str, Any]:
     manifest_path = bundle_dir / "manifest.json"
     if not manifest_path.is_file():
@@ -447,6 +610,8 @@ def verify_proof_directory(
 
     worm_snap_path = bundle_dir / "worm_snapshot.bin"
     worm_snap_bytes = worm_snap_path.read_bytes() if worm_snap_path.is_file() else None
+    if worm_snap_bytes is not None:
+        _verify_worm_snapshot_monotonicity(worm_snap_bytes)
     manifest_keyc_pub_hex = str(manifest.get("keyc_public_key_ed25519_hex") or "").strip().lower()
     if manifest_keyc_pub_hex and not _is_valid_hex64(manifest_keyc_pub_hex):
         raise ValueError("Invalid manifest keyc_public_key_ed25519_hex (expected 64 hex chars)")
@@ -460,6 +625,7 @@ def verify_proof_directory(
             )
     trusted_keyc_pub_hex = pinned_keyc_hex
     seen_vr2_jtis: set[str] = set()
+    seen_worm_seqs: set[int] = set()
 
     prev_hash = "0" * 64
     entry_hashes: list[str] = []
@@ -534,7 +700,12 @@ def verify_proof_directory(
                 raise ValueError(
                     f"Pinned external Key-C public key required for vr2_token verification at seq={idx}; refusing self-asserted manifest key"
                 )
-            _extract_vr2_worm_seq(raw_vr2, strict=True)
+            wseq_global = _extract_vr2_worm_seq(raw_vr2, strict=True)
+            if wseq_global is None or wseq_global < 1:
+                raise ValueError(f"Invalid WORM sequence in vr2_token at seq={idx}: {wseq_global!r}")
+            if wseq_global in seen_worm_seqs:
+                raise ValueError(f"Duplicate WORM sequence replay (worm:seq={wseq_global}) at seq={idx}")
+            seen_worm_seqs.add(wseq_global)
             vr2_count += 1
         prev_hash = recomputed_hash
         entry_hashes.append(recomputed_hash)
@@ -591,7 +762,12 @@ def verify_proof_directory(
             seen_jtis=seen_vr2_jtis,
         )
 
-    return {
+    submission_report = (
+        _verify_submission_jsonl_binding(submission_jsonl, trace_records)
+        if submission_jsonl is not None
+        else None
+    )
+    out_report: dict[str, Any] = {
         "ok": True,
         "schema": manifest["schema"],
         "benchmark_suite": manifest.get("benchmark_suite"),
@@ -603,8 +779,13 @@ def verify_proof_directory(
         "vr2_receipt_count": vr2_count,
         "merkle_root_sha256": merkle_root,
         "public_key_ed25519_hex": pub_hex,
+        "worm_snapshot_monotonic_verified": bool(worm_snap_bytes is not None),
+        "unique_vr2_worm_seqs_verified": True,
         "cold_start": cold_start_report,
     }
+    if submission_report is not None:
+        out_report["submission_binding"] = submission_report
+    return out_report
 
 
 def verify_proof_bundle(
@@ -614,6 +795,7 @@ def verify_proof_bundle(
     expected_keyc_public_key_hex: str = "",
     keyc_public_key_hex: str = "",
     trust_key_dir: Path | None = None,
+    submission_jsonl: Path | None = None,
 ) -> dict[str, Any]:
     pinned_bundle_hex = str(expected_bundle_public_key_hex or "").strip()
     pinned_hex = str(expected_keyc_public_key_hex or keyc_public_key_hex or "").strip()
@@ -624,6 +806,7 @@ def verify_proof_bundle(
             expected_bundle_public_key_hex=pinned_bundle_hex,
             expected_keyc_public_key_hex=pinned_hex,
             trust_key_dir=trust_key_dir,
+            submission_jsonl=submission_jsonl,
         )
     if zipfile.is_zipfile(target):
         with tempfile.TemporaryDirectory(prefix="scp_verify_proof_") as tmp:
@@ -638,6 +821,7 @@ def verify_proof_bundle(
                 expected_bundle_public_key_hex=pinned_bundle_hex,
                 expected_keyc_public_key_hex=pinned_hex,
                 trust_key_dir=trust_key_dir,
+                submission_jsonl=submission_jsonl,
             )
     raise ValueError(f"Unsupported proof target (must be directory or .zip): {target}")
 
@@ -756,6 +940,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="External directory holding trusted pinned bundle/Key-C .pub or .key files",
     )
+    parser.add_argument(
+        "--submission-jsonl",
+        type=Path,
+        default=None,
+        help="Optional official submission JSONL to verify 1-to-1 task_id bijection and answer binding",
+    )
     args = parser.parse_args(argv)
     try:
         if args.compare_runs is not None:
@@ -773,6 +963,7 @@ def main(argv: list[str] | None = None) -> int:
                 expected_bundle_public_key_hex=str(args.expected_bundle_pubkey or ""),
                 expected_keyc_public_key_hex=str(args.keyc_public_key_hex or ""),
                 trust_key_dir=args.trust_key_dir,
+                submission_jsonl=args.submission_jsonl,
             )
         else:
             parser.error("Provide either a single <bundle> path or --compare-runs <bundle1> <bundle2> ...")
