@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you evaluate, audit, or cite SCP-V2 or its cryptographic benchmark proofs, please use the metadata below."
 title: "SCP-V2 Epistemic Kernel: Hardware-Isolated Ed25519/WORM Formal Verification & Official GAIA Benchmark Proofs"
 type: software
-version: "14.0.0"
-commit: "fdf6ece495922086b38f6a2f089fe089c1ed61ff"
+version: "15.0.0"
+commit: "a5bc4b2ef8f7bccf5eb12acf0c70d7bdbdb41b70"
 date-released: "2026-12-14"
 license: Apache-2.0
 url: "https://github.com/checken1994/scp-v2-gaia-submission"
@@ -12,7 +12,7 @@ abstract: >-
   Official GAIA Benchmark blind evaluation submissions (Test 301 & Validation 165),
   self-verifying Ed25519 Key-C + 256-bit SHA-256 WORM Merkle proof bundles (Apache-2.0
   verifier & schemas), and 1-command parallel Judge Custom Question Kit paired with
-  Nuitka + C++20 Sealed Portable Runtime binaries (v14.0.0, LICENSE-RUNTIME) for the
+  Nuitka + C++20 Sealed Portable Runtime binaries (v15.0.0, LICENSE-RUNTIME) for the
   Vietnam-Lab SCP-V2 Epistemic Kernel.
 keywords:
   - gaia-benchmark

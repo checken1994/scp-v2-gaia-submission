@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    1-Command Judge Custom Question Evaluator for SCP-V2 Sealed Portable Runtime v14.0.0 (Windows 11 x86_64).
+    1-Command Judge Custom Question Evaluator for SCP-V2 Sealed Portable Runtime v15.0.0 (Windows 11 x86_64).
 .DESCRIPTION
     Evaluates any unseen `.jsonl` question file (or single `-Question` prompt) against SCP-V2:
       1. If an SCP-V2 gateway is already live at `-BaseUrl` (default `http://127.0.0.1:8080`), evaluates directly.
-      2. Otherwise, automatically unpacks (or downloads from GitHub Release `v14.0.0`) the Sealed Binary-Only
+      2. Otherwise, automatically unpacks (or downloads from GitHub Release `v15.0.0`) the Sealed Binary-Only
          `scp_v2_portable_win11_x86_64.zip` bundle (`0%` `.py`/`.cpp` source, governed by `LICENSE-RUNTIME`),
          verifies `RUN_SCP.cmd --check` (Nuitka C-backend + C++20 `scp_native.dll` + `Key-C` Ed25519 daemon + Z3),
          starts `:8080` with an ephemeral in-memory bearer key, runs `run_judge_questions.py`, and shuts down cleanly.
@@ -30,7 +30,7 @@ $ErrorActionPreference = "Stop"
 $KitDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoDir = Split-Path -Parent $KitDir
 $RunnerPy = Join-Path $KitDir "run_judge_questions.py"
-$ReleaseTagUrl = "https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v14.0.0/scp_v2_portable_win11_x86_64.zip"
+$ReleaseTagUrl = "https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v15.0.0/scp_v2_portable_win11_x86_64.zip"
 
 function Test-ScpGatewayHealthy([string]$Url) {
     try {
@@ -46,14 +46,14 @@ $PortableRoot = Join-Path $RepoDir "scp_v2_portable"
 
 try {
     if (-not (Test-ScpGatewayHealthy -Url $BaseUrl)) {
-        Write-Host "[JUDGE-KIT] No live SCP-V2 detected at $BaseUrl -- preparing Sealed Binary Portable Runtime v14.0.0..." -ForegroundColor Cyan
+        Write-Host "[JUDGE-KIT] No live SCP-V2 detected at $BaseUrl -- preparing Sealed Binary Portable Runtime v15.0.0..." -ForegroundColor Cyan
         if (-not (Test-Path -LiteralPath (Join-Path $PortableRoot "START_SCP_V2.ps1"))) {
             $ZipPath = if ($PortableZip) { $PortableZip } else { Join-Path $RepoDir "scp_v2_portable_win11_x86_64.zip" }
             if (-not (Test-Path -LiteralPath $ZipPath)) {
                 Write-Host "[JUDGE-KIT] Downloading $ReleaseTagUrl ..." -ForegroundColor Cyan
                 & curl.exe -fsSL --retry 3 -o $ZipPath $ReleaseTagUrl
                 if ($LASTEXITCODE -ne 0) {
-                    throw "Failed to download scp_v2_portable_win11_x86_64.zip from GitHub Release v14.0.0."
+                    throw "Failed to download scp_v2_portable_win11_x86_64.zip from GitHub Release v15.0.0."
                 }
             }
             Write-Host "[JUDGE-KIT] Extracting $ZipPath ..." -ForegroundColor Cyan

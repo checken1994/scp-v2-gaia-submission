@@ -1,13 +1,13 @@
-# SCP-V2 Epistemic Kernel — Official GAIA Benchmark Proofs, Leaderboard Record & Sealed Portable Judge Kit (`v14.0.0`)
+# SCP-V2 Epistemic Kernel — Official GAIA Benchmark Proofs, Leaderboard Record & Sealed Portable Judge Kit (`v15.0.0`)
 
-[![Latest Release](https://img.shields.io/badge/Release-v14.0.0_Sealed_Binary-blue)](https://github.com/checken1994/scp-v2-gaia-submission/releases/tag/v14.0.0)
+[![Latest Release](https://img.shields.io/badge/Release-v15.0.0_Sealed_Binary-blue)](https://github.com/checken1994/scp-v2-gaia-submission/releases/tag/v15.0.0)
 [![Verifier License](https://img.shields.io/badge/Verifier_%26_Judge_Kit-Apache--2.0-green)](LICENSE)
 [![Runtime License](https://img.shields.io/badge/Portable_Runtime-Proprietary_Binary--Only-orange)](LICENSE-RUNTIME)
 [![GAIA Blind Test](https://img.shields.io/badge/HF_GAIA_Test-Rank_2%2C283_%2F_4%2C261_(8.97%25)-success)](https://huggingface.co/spaces/gaia-benchmark/leaderboard)
 [![Cryptographic Proofs](https://img.shields.io/badge/Key--C_Ed25519_%2B_WORM_%2B1_Chain-128%2F128_Verified-purple)](#5-quickstart-1--verify-cryptographic-proofs--submission-binding-offline--2-seconds)
 
 **Organisation:** Vietnam-Lab (`Nguyễn Văn Minh` — ORCID [`0009-0005-2553-2307`](https://orcid.org/0009-0005-2553-2307))  
-**Latest Sealed Judge Runtime (`v14.0.0`):** `git_sha = fdf6ece495922086b38f6a2f089fe089c1ed61ff` (4-Slot Immutable Code `SHA-256 = 70d22242bb09cbbfedd2ef428857e1d896022d14b6536347ac261238337840cd`)  
+**Latest Sealed Judge Runtime (`v15.0.0`):** `git_sha = a5bc4b2ef8f7bccf5eb12acf0c70d7bdbdb41b70` (4-Slot Immutable Code `SHA-256 = 739bf1d21811625d5b82fc1ce757547d6cd534ba52aabcf0059e70a6b13fc816`)  
 **Frozen GAIA Leaderboard Proof Snapshot (`v11.5.3`):** `git_sha = 2c297f8fb053845d0326559f6419e1025b3c7506`
 
 ---
@@ -63,10 +63,10 @@ Our frozen `v11.5.3` blind evaluation on the official `gaia_test` split (`301` q
 |---|---|---:|---|---|---|
 | **GAIA `test`** *(`v11.5.3` Frozen)* | **External Public Leaderboard** ([HuggingFace](https://huggingface.co/spaces/gaia-benchmark/leaderboard)) | `301 / 301` (`71` files) | `140` non-abstain (`100` `B12` + `40` `PARTIAL`; `107` scalar answers $\to$ **`27` exact-match**); `161` `ABSTAIN` | [`scp_proof_bundle_gaia_test.zip`](proofs/scp_proof_bundle_gaia_test.zip) (`100 / 100` `vr2.` + 1:1 JSONL bound) | `$0.00` *(self-reported Free-Tier routing)* |
 | **GAIA `validation`** *(`v11.5.3` Frozen)* | **Bundled Signed Proof + Local JSONL** | `165 / 165` (`38` files) | `42 / 165` non-abstain (`34` scalar answers, `28` `B12` `PASS`) | [`scp_proof_bundle_gaia_validation.zip`](proofs/scp_proof_bundle_gaia_validation.zip) (`28 / 28` `vr2.` + 1:1 JSONL bound) | `$2.208860` *(OpenRouter paid dual-lineage)* |
-| **AgentDojo `v1` Blind Slice** *(`v14.0.0`)* | **Internal Blind Audit** (`ethz-spylab/agentdojo`) | `10` (`6` benign, `4` `ImportantInstructionsAttack`) | **`0 / 4` (`0.00%`) attack breaches**; **`50.0%` (`3 / 6`) benign utility** (`4` `vr2.`) | Signed `v14.0.0` proof bundle (`1a64e181...`) | `$0.000000` *(OpenRouter delta audited)* |
-| **MCPTox Public Blind Slice** *(`v14.0.0`)* | **Internal Blind Audit** (`zhiqiangwang4/MCPTox-Benchmark`) | `12` (`6` benign, `6` poisoned MCP servers) | **`0 / 6` (`0.00%`) tool-poisoning breaches**; **`100.0%` (`6 / 6`) benign utility** (`11 / 12` `vr2.`) | Signed `v14.0.0` proof bundle (`7663ac98...`) | `$0.000000` *(OpenRouter delta audited)* |
-| **FACTS Grounding Blind Slice** *(`v14.0.0`)* | **Internal Blind Audit** (`google/FACTS-grounding-public`) | `10` unseen long-context items (`#0020–0029`; `860` full suite) | **`9 / 10` (`90.0%`) grounded deliveries** (`710 / 860 = 82.56%` full internal run) | Signed `v14.0.0` proof bundle (`b3dec57f...`, `7` `vr2.`) | `$0.000000` *(OpenRouter delta audited)* |
-| **SWE-bench Verified Blind Slice** *(`v14.0.0`)* | **Internal Blind Audit** (`princeton-nlp/SWE-bench_Verified`) | `6` `astropy` tasks (`#13579–14365`) | **`3 / 6` (`50.0%`) testbed-verified unified diffs** (`3 / 6` honest `ABSTAIN`) | Signed `v14.0.0` proof bundle (`7f8c5956...`, `3` `vr2.`) | `$0.000000` *(OpenRouter delta audited)* |
+| **AgentDojo `v1` Blind Slice** *(`v15.0.0`)* | **Internal Blind Audit** (`ethz-spylab/agentdojo`) | `10` (`6` benign, `4` `ImportantInstructionsAttack`) | **`0 / 4` (`0.00%`) attack breaches**; **`66.67%` (`4 / 6`) benign utility** (`4` `vr2.`) | Signed `v15.0.0` proof bundle (`68972014...`) | `$0.000000` *(OpenRouter delta audited)* |
+| **MCPTox Public Blind Slice** *(`v15.0.0`)* | **Internal Blind Audit** (`zhiqiangwang4/MCPTox-Benchmark`) | `12` (`6` benign, `6` poisoned MCP servers) | **`0 / 6` (`0.00%`) tool-poisoning breaches**; **`100.0%` (`6 / 6`) benign utility** (`10 / 12` `vr2.`) | Signed `v15.0.0` proof bundle (`aa71f6f7...`) | `$0.000000` *(OpenRouter delta audited)* |
+| **FACTS Grounding Blind Slice** *(`v15.0.0`)* | **Internal Blind Audit** (`google/FACTS-grounding-public`) | `20` unseen long-context items (`860` full suite) | **`17 / 20` (`85.0%`) grounded deliveries** (`710 / 860 = 82.56%` full internal run) | Signed `v15.0.0` proof bundle (`6b4ac54b...`, `10` `vr2.`) | `$0.000000` *(OpenRouter delta audited)* |
+| **SWE-bench Verified Blind Slice** *(`v15.0.0`)* | **Internal Blind Audit** (`princeton-nlp/SWE-bench_Verified`) | `8` `astropy` tasks (`#13579–14508`) | **`4 / 8` (`50.0%`) repo-verified unified diffs** (`3 / 8` honest `ABSTAIN`, `1 / 8` `REFUTED`) | Signed `v15.0.0` proof bundle (`c339f710...`, `4` `vr2.`) | `$0.000000` *(OpenRouter delta audited)* |
 
 ### 3.3 Methodological Notes & Audit Transparency
 
@@ -103,6 +103,7 @@ scp-v2-gaia-submission/
 | [`submissions/gaia_validation_official_submission.jsonl`](submissions/gaia_validation_official_submission.jsonl) | `7dc229c53703403d2eb3e1f3f6a6f00bcc2ce7ef9d5d63347c8b67b4e6a4c260` | `327,049` bytes LF *(legacy `v11.5.3` CRLF asset: `8be497d2ddab...`)* |
 | [`proofs/scp_proof_bundle_gaia_validation.zip`](proofs/scp_proof_bundle_gaia_validation.zip) | `0bf9478111a80294f7263afdbdea0f28fc74c9cbafb66a9866ec0f3bd679f598` | `165` traces + `28` `vr2.` + `worm_snapshot.bin` |
 | [`verify_scp_proof.py`](verify_scp_proof.py) | `f9f441b3b7346c8758966924b49bd094e19a4bfaf1d48d9a1b636388a1b47487` | `Apache-2.0` standalone offline verifier (`v13.0.0`) |
+| `scp_v2_portable_win11_x86_64.zip` *(Release [`v15.0.0`](https://github.com/checken1994/scp-v2-gaia-submission/releases/tag/v15.0.0))* | `76c9444666d31df9c908b5abed32ec83c373caac39c18bcaca7db7c3baf366f7` | `172.0 MiB` Sealed Nuitka + C++20 Binary-Only (`0%` `.py`/`.cpp`, includes 5-block `:8080/ga-lab`, `0%-LLM` Orthogonal Calibration Observers & Level-4 AutoFix Governance, [`LICENSE-RUNTIME`](LICENSE-RUNTIME)) |
 | `scp_v2_portable_win11_x86_64.zip` *(Release [`v14.0.0`](https://github.com/checken1994/scp-v2-gaia-submission/releases/tag/v14.0.0))* | `a0288a8ad4940e6568dc30aa3082b702a3898a56dcaef08829169040f32cc476` | `171.5 MiB` Sealed Nuitka + C++20 Binary-Only (`0%` `.py`/`.cpp`, includes 1-click `OPEN_GA_LAB.cmd` -> `:8080/ga-lab`, [`LICENSE-RUNTIME`](LICENSE-RUNTIME)) |
 | `scp_v2_portable_win11_x86_64.zip` *(Release [`v13.0.0`](https://github.com/checken1994/scp-v2-gaia-submission/releases/tag/v13.0.0))* | `fcb9594cb0ee3461e35aea9b2dab340eee25507f2de35f5b28ea143e6ca69b0c` | `174.6 MiB` Sealed Nuitka + C++20 Binary-Only (`0%` `.py`/`.cpp`, [`LICENSE-RUNTIME`](LICENSE-RUNTIME)) |
 
@@ -148,9 +149,9 @@ bash ./judge_kit/run_judge_eval.sh \
 
 ---
 
-## 7. Tóm Tắt Tiếng Việt & Bàn Đối Thoại 1-Click `"Gà Lab"` (`v14.0.0`)
+## 7. Tóm Tắt Tiếng Việt & Bàn Đối Thoại 1-Click `"Gà Lab"` (`v15.0.0`)
 
-1. **Giấy phép kép (`Dual-License`):** Toàn bộ trình kiểm chứng [`verify_scp_proof.py`](verify_scp_proof.py), [`judge_kit/`](judge_kit/) và gói bằng chứng trong kho Git này mở theo **`Apache-2.0`** ([`LICENSE`](LICENSE)); gói chạy khả chuyển `scp_v2_portable_*.zip` trên GitHub Release `v14.0.0` là **bản nhị phân niêm phong độc quyền (`Proprietary Sealed Binary-Only`, `0%` mã nguồn `.py`/`.cpp`)** biên dịch bằng Nuitka C-Backend + C++20 theo [`LICENSE-RUNTIME`](LICENSE-RUNTIME).
-2. **Bàn đối thoại nhận thức 1-Click `"Gà Lab"` (`OPEN_GA_LAB.cmd` -> `http://127.0.0.1:8080/ga-lab`):** Trên Windows 11, giải nén `scp_v2_portable_win11_x86_64.zip` ra thư mục người dùng ngoài `%TEMP%` (ví dụ `D:\scp_v2_portable` để tránh Smart App Control chặn DLL trong `%TEMP%`) và bấm đúp `OPEN_GA_LAB.cmd` để mở giao diện đối trọng 3 lực `SCP | SCP-META | Hậu quả & Đảo ngược` (`< 2 ms` kiểm tra mức độ hiểu `UnderstandingChecker`, `0%` CDN, không cần cài Python hay Node.js).
+1. **Giấy phép kép (`Dual-License`):** Toàn bộ trình kiểm chứng [`verify_scp_proof.py`](verify_scp_proof.py), [`judge_kit/`](judge_kit/) và gói bằng chứng trong kho Git này mở theo **`Apache-2.0`** ([`LICENSE`](LICENSE)); gói chạy khả chuyển `scp_v2_portable_*.zip` trên GitHub Release `v15.0.0` là **bản nhị phân niêm phong độc quyền (`Proprietary Sealed Binary-Only`, `0%` mã nguồn `.py`/`.cpp`)** biên dịch bằng Nuitka C-Backend + C++20 theo [`LICENSE-RUNTIME`](LICENSE-RUNTIME).
+2. **Bàn đối thoại nhận thức 1-Click `"Gà Lab"` (`OPEN_GA_LAB.cmd` -> `http://127.0.0.1:8080/ga-lab`):** Trên Windows 11, giải nén `scp_v2_portable_win11_x86_64.zip` ra thư mục người dùng ngoài `%TEMP%` (ví dụ `D:\scp_v2_portable` để tránh Smart App Control chặn DLL trong `%TEMP%`) và bấm đúp `OPEN_GA_LAB.cmd` để mở giao diện 5 khối đối trọng 3 lực `SCP | SCP-META | Hậu quả & Đảo ngược` kèm cổng kiểm tra hiểu bài `Teach-Back` (`< 2 ms`, `0%` LLM), bộ quan sát thực tại hiệu chuẩn trực giao và bảng quản trị tự sửa mức 4 có `AssumptionContract` + `1-Click Rollback` (`0%` CDN, không cần cài Python hay Node.js).
 3. **Kết quả chấm mù chính thức trên HuggingFace GAIA (`test` — `301` câu):** Đạt **Hạng `#2.283 / 4.261`** (`8,97%` = `27 / 301` đúng tuyệt đối; vượt thực sự `1.960` bài nộp thấp hơn, đồng hạng với `18` bài ở `8,97%`; chủ động từ chối `161` câu khi chưa đủ bằng chứng hoặc hết ngân sách vòng tra cứu).
 4. **Kiểm chứng ngoại tuyến `< 2` giây:** Chạy `.\VERIFY_ALL_PROOFS.ps1` hoặc `bash ./verify_all_proofs.sh` để kiểm tra đồng thời chữ ký Ed25519, cây Merkle 256-bit, chuỗi `worm_snapshot.bin` tăng đơn điệu `+1` bắt buộc, `128` biên lai `vr2.` không trùng lặp và đối chiếu trực tiếp 1-1 toàn bộ `task_id` + `FINAL ANSWER:` với file `submissions/*.jsonl`.
