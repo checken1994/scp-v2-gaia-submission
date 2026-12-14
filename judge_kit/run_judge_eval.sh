@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 1-Command Judge Custom Question Evaluator for SCP-V2 Sealed Binary v13.0.0 (Linux x86_64)
+# 1-Command Judge Custom Question Evaluator for SCP-V2 Sealed Binary v14.0.0 (Linux x86_64)
 #
 # Usage examples:
 #   export OPENROUTER_API_KEY="sk-or-v1-..."
@@ -16,7 +16,7 @@ KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${KIT_DIR}/.." && pwd)"
 PORTABLE_ROOT="${REPO_DIR}/scp_v2_portable"
 BASE_URL="${SCP_BASE_URL:-http://127.0.0.1:8080}"
-RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v13.0.0/scp_v2_portable_linux_x86_64.zip"
+RELEASE_ZIP_URL="https://github.com/checken1994/scp-v2-gaia-submission/releases/download/v14.0.0/scp_v2_portable_linux_x86_64.zip"
 
 STARTED_PID=""
 cleanup() {
@@ -37,7 +37,7 @@ is_healthy() {
 }
 
 if ! is_healthy; then
-    echo "[JUDGE-KIT] No live SCP-V2 detected at ${BASE_URL} — preparing Sealed Binary Linux runtime v13.0.0..."
+    echo "[JUDGE-KIT] No live SCP-V2 detected at ${BASE_URL} — preparing Sealed Binary Linux runtime v14.0.0..."
     if [[ ! -f "${PORTABLE_ROOT}/START_SCP_V2.sh" ]]; then
         ZIP_PATH="${REPO_DIR}/scp_v2_portable_linux_x86_64.zip"
         if [[ ! -f "${ZIP_PATH}" ]]; then

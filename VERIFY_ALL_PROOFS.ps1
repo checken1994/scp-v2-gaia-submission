@@ -24,7 +24,29 @@ $PinnedBundlePub = "4e5a2ff53f2387f026054b53e48313d4b3cda781e9619b588d68742e24b2
 $PinnedKeycPub   = "d0da7a418453d6f2f8146abda789615cdd9d509717c8852b050eab1b130b21af"
 
 if (-not $PythonExe) {
-    $PythonExe = "python"
+    $Candidates = @()
+    if ($env:PYTHON_EXE) { $Candidates += $env:PYTHON_EXE }
+    $Candidates += @(
+        (Join-Path $RepoDir ".venv\Scripts\python.exe"),
+        (Join-Path (Split-Path -Parent $RepoDir) ".venv\Scripts\python.exe"),
+        "python",
+        "py"
+    )
+    if ($env:APPDATA) {
+        $UvPy = Get-ChildItem -Path (Join-Path $env:APPDATA "uv\python") -Filter "python.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+        if ($UvPy) { $Candidates += $UvPy }
+    }
+    foreach ($Cand in $Candidates) {
+        if (-not $Cand) { continue }
+        try {
+            & $Cand -c "import sys, cryptography; assert sys.version_info >= (3, 10)" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                $PythonExe = $Cand
+                break
+            }
+        } catch {}
+    }
+    if (-not $PythonExe) { $PythonExe = "python" }
 }
 
 $Targets = @(
